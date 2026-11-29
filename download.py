@@ -1,8 +1,10 @@
 import pytubefix
 import ffmpeg
+from mutagen.id3 import APIC, ID3, ID3NoHeaderError
 import re
 import sys
 from pathlib import Path
+from urllib.request import urlopen
 
 FAILED_SONGS_FILE = Path(__file__).with_name("failed_songs.txt")
 
@@ -71,6 +73,28 @@ def download_audio_from_youtube(urls):
                 raise RuntimeError(error or f"ffmpeg exited with code {return_code}")
 
             sys.stdout.write("\rConverting: 100.0%\n")
+            print("Embedding YouTube thumbnail...")
+            with urlopen(yt.thumbnail_url, timeout=30) as response:
+                thumbnail_data = response.read()
+                thumbnail_mime = response.headers.get_content_type()
+            if not thumbnail_mime.startswith("image/"):
+                raise ValueError(f"Thumbnail URL returned non-image content: {thumbnail_mime}")
+
+            try:
+                tags = ID3(filename)
+            except ID3NoHeaderError:
+                tags = ID3()
+            tags.delall("APIC")
+            tags.add(
+                APIC(
+                    encoding=3,
+                    mime=thumbnail_mime,
+                    type=3,
+                    desc="Cover",
+                    data=thumbnail_data,
+                )
+            )
+            tags.save(filename, v2_version=3)
             print(f"Saved: {filename}")
         except Exception as error:
             failed_title = " ".join(str(title).splitlines()).strip() or url

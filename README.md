@@ -8,6 +8,7 @@ A Python command-line app that downloads audio from YouTube and converts it to
 - **Python 3.10 or newer**. The menu in `main.py` uses `match`/`case`, which
   requires Python 3.10+.
 - **`pytubefix`**: retrieves YouTube video and audio-stream information.
+- **`mutagen`**: embeds the YouTube thumbnail as MP3 cover art.
 - **`ffmpeg-python`**: lets the Python code invoke FFmpeg.
 - **FFmpeg for Windows**: the actual audio converter. `ffmpeg-python` does not
   include the FFmpeg executable. Use a Windows build that includes the
@@ -26,7 +27,7 @@ the Python packages:
 py -3 --version
 py -3 -m venv .venv
 .\.venv\Scripts\python.exe -m pip install --upgrade pip
-.\.venv\Scripts\python.exe -m pip install pytubefix ffmpeg-python
+.\.venv\Scripts\python.exe -m pip install pytubefix ffmpeg-python mutagen
 ```
 
 Confirm that the Python version shown by the first command is 3.10 or newer.
@@ -53,4 +54,5 @@ From the project folder:
 
 Choose whether to enter one YouTube URL or provide a text file containing one
 URL per line. Blank lines in the URL file are ignored. Failed song titles are
-appended to `failed_songs.txt`.
+appended to `failed_songs.txt`. The YouTube thumbnail is embedded in each MP3
+as its front-cover artwork.
